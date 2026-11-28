@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="css/styles.css" />
   <script defer src="js/main.js"></script>
 </head>
-<body>
+<body class="home">
   <a class="skip-link" href="#main">Skip to content</a>
 
   <!-- Header / Navigation -->
@@ -49,37 +49,55 @@
   </header>
 
   <main id="main">
-    <!-- HERO with scroll-driven video -->
-    <section class="hero" aria-label="Hero">
-      <div class="video-wrap" data-video-scrub>
-        <video id="introVideo" class="hero-video" muted playsinline preload="auto" poster="assets/img/index_mainBG.jpg" aria-hidden="true">
-          <source src="video/video.mp4" type="video/mp4" />
-        </video>
-        <div class="hero-overlay">
-          <div class="container hero-row">
-            <div class="hero-left-column">
-              <h1 class="hero-title reveal mb-logo" data-reveal-delay="0">RAMSC</h1>
-              
-              <div class="hero-text-stack">
-                <p class="hero-subtitle" data-reveal-delay="0.1">Ramathibodi Medical Student Council</p>
-                <p class="hero-description-th" data-reveal-delay="0.15">
-                  สภานักศึกษาแพทย์รามาธิบดี มุ่งมั่นพัฒนาศักยภาพ สร้างสรรค์กิจกรรม <br class="mobile-break"> และดูแลสวัสดิการ เพื่อคุณภาพชีวิตที่ดีของนักศึกษาแพทย์รามาธิบดี
-                </p>
-                <div class="hero-cta reveal" data-reveal-delay="0.2">
-                  <a class="btn btn-primary" href="about_us.html">About RAMSC</a>
-                  <a class="btn btn-secondary" href="#dashboard">See Updates</a>
-                </div>
-              </div>
-            </div>
+    <!-- HERO: full-width video with rotating headlines (blue overlay) -->
+    <section class="hero-banner" aria-label="Welcome to RAMSC" data-hero>
+      <video class="hero-banner-video" autoplay muted loop playsinline preload="metadata" poster="assets/img/index_mainBG.jpg" aria-hidden="true">
+        <source src="video/video.mp4" type="video/mp4" />
+      </video>
+      <div class="hero-banner-shade" aria-hidden="true"></div>
 
-            <div class="hero-right-column reveal" data-reveal-delay="0.3">
-              <div class="hero-logo-wrapper">
-                <div class="hero-logo-glow">
-                  <img src="assets/img/ramsclogo.png" alt="RAMSC Emblem" class="hero-side-logo">
-                </div>
-              </div>
+      <div class="hero-banner-inner">
+        <div class="hero-slides" aria-live="polite">
+          <div class="hero-slide is-active" data-slide>
+            <p class="hero-kicker">Ramathibodi Medical Student Council</p>
+            <h1 class="hero-heading">The voice of every Ramathibodi medical student</h1>
+            <p class="hero-lead" lang="th">สภานักศึกษาแพทย์รามาธิบดี มุ่งมั่นพัฒนาศักยภาพ สร้างสรรค์กิจกรรม และดูแลสวัสดิการ เพื่อคุณภาพชีวิตที่ดีของนักศึกษาแพทย์รามาธิบดี</p>
+            <div class="hero-actions">
+              <a class="hero-btn hero-btn-accent" href="about_us.html">About RAMSC</a>
+              <a class="hero-btn hero-btn-ghost" href="#dashboard">See Updates</a>
             </div>
           </div>
+
+          <div class="hero-slide" data-slide aria-hidden="true">
+            <p class="hero-kicker">Our Vision</p>
+            <h2 class="hero-heading">Become the best version of yourself</h2>
+            <p class="hero-lead">Empowering Ramathibodi medical students to grow and to drive meaningful real-world impact.</p>
+            <div class="hero-actions">
+              <a class="hero-btn hero-btn-accent" href="#vision-list" tabindex="-1">Our Mission</a>
+            </div>
+          </div>
+
+          <div class="hero-slide" data-slide aria-hidden="true">
+            <p class="hero-kicker">What&rsquo;s on</p>
+            <h2 class="hero-heading">Events, news and announcements</h2>
+            <p class="hero-lead">Check the calendar for upcoming activities, or read the latest from the council.</p>
+            <div class="hero-actions">
+              <a class="hero-btn hero-btn-accent" href="#dashboard" tabindex="-1">Open Calendar</a>
+              <a class="hero-btn hero-btn-ghost" href="articles.html" tabindex="-1">Read Articles</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-controls">
+          <div class="hero-dots" role="group" aria-label="Choose slide">
+            <button type="button" class="hero-dot is-active" aria-label="Slide 1" aria-current="true"></button>
+            <button type="button" class="hero-dot" aria-label="Slide 2"></button>
+            <button type="button" class="hero-dot" aria-label="Slide 3"></button>
+          </div>
+          <button type="button" class="hero-pause" aria-label="Pause" data-hero-pause>
+            <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+            <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+          </button>
         </div>
       </div>
     </section>
