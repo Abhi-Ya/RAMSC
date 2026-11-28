@@ -81,7 +81,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         // Inject everything into the page (Now includes date)
         contentContainer.innerHTML = `
-            <img class="full-article-img" src="${dataFolder}/${thumbnail}" alt="${title}" onerror="this.src='https://via.placeholder.com/800x400?text=No+Image'">
+            <img class="full-article-img" src="${dataFolder}/${thumbnail}" alt="${title}" onerror="this.style.display='none'">
             <div class="full-article-header">
                 <h1 class="full-article-title">${title}</h1>
                 <div class="meta-info">

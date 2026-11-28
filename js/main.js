@@ -607,16 +607,24 @@ function renderUpcomingEvents(eventsData) {
     // An event stays "upcoming" until its end time passes (end of day if it has no time)
     const now = new Date();
     const upcoming = eventsData.filter(ev => getEventEnd(ev) > now);
-    const eventsToShow = upcoming.length > 0
+    const hasUpcoming = upcoming.length > 0;
+    const eventsToShow = hasUpcoming
         ? upcoming.slice(0, 3)
         : eventsData.slice(-3).reverse(); // eventsData is ascending, so this is newest-first
+
+    // Nothing coming up: say so, and label the list as past events instead of "Upcoming"
+    const heading = document.getElementById('upcoming-title');
+    if (heading) heading.textContent = hasUpcoming ? 'Upcoming Events' : 'Recent Events';
+    const note = hasUpcoming || eventsToShow.length === 0
+        ? ''
+        : '<p class="upcoming-note">No upcoming events right now. Here are the latest ones.</p>';
 
     if (eventsToShow.length === 0) {
         list.innerHTML = "<p style='color: #666;'>No events scheduled.</p>";
         return;
     }
 
-    list.innerHTML = eventsToShow.map(ev => {
+    list.innerHTML = note + eventsToShow.map(ev => {
         const theme = getTags(ev)[0];
         const when = [formatEventDate(ev.date), ev.time].filter(Boolean).join(' | ');
         return `

@@ -3406,3 +3406,10 @@ body.home .site-header:has(.site-nav.open) {
   font-size: 0.75rem;
   opacity: 0.7;
 }
+
+/* Shown above the event list when nothing is upcoming */
+.upcoming-note {
+  margin: 0 0 1rem;
+  font-size: 0.95rem;
+  color: #666;
+}
