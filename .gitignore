@@ -93,3 +93,5 @@ ecosystem.config.js
 # Database backup files
 *.sql.backup
 *.dump
+# Full member sheet with personal data (phones, emails, IDs). Never commit.
+member_directory/_private/
