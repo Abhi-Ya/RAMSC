@@ -1,9 +1,10 @@
 document.addEventListener("DOMContentLoaded", function () {
-    const au_csvUrl = "member_directory/RAMSC26 Member Directory.csv";
+    // Public list (display fields only), built by tools/build_member_directory.py
+    const au_csvUrl = "member_directory/members.csv";
     const au_imageFolder = "member_directory/EC26/";
     const au_placeholderImg = "member_directory/person_holder.png";
 
-    // Clicking a UI tab looks for the matching code in the CSV 'ฝ่าย' column
+    // Clicking a UI tab looks for the matching code in the CSV 'department' column
     const au_departmentMap = {
         "Exec": "EC", "EC": "EC",
         "IA": "IA", "สาราณียกร": "IA",
@@ -59,10 +60,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const headers = rows[0].map(au_clean);
         const find = label => headers.indexOf(label);
-        const nameIdx = find("Name - Surname (English)");
-        const deptIdx = find("ฝ่าย");
-        const picIdx = find("To picture");
-        const roleIdx = find("ตำแหน่ง");
+        const nameIdx = find("name");
+        const deptIdx = find("department");
+        const picIdx = find("photo");
+        const roleIdx = find("role");
 
         if (nameIdx === -1 || deptIdx === -1 || picIdx === -1 || roleIdx === -1) {
             console.error("CSV column mismatch. Found headers:", headers);
