@@ -3398,3 +3398,11 @@ body.home .site-header:has(.site-nav.open) {
   .hero-slide,
   .hero-slide.is-active { transition: none; transform: none; }
 }
+
+/* AI-generated video disclosure under the copyright line */
+.site-footer .ai-credit {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
