@@ -221,25 +221,28 @@ $("announcementForm").addEventListener("submit", function (e) {
   };
 
   fetch(APPS_SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) })
-    .then(function (res) { return res.json(); })
+    .then(function (res) {
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    })
     .then(function (data) {
       setLoading(false);
-      if (data.ok) {
-        showBanner("✅ " + data.message, "success");
+      if (data && data.ok) {
+        showBanner("✅ " + (data.message || "Your request was submitted."), "success");
         form.reset();
         window.scrollTo({ top: 0, behavior: "smooth" });
-      } else if (data.errors) {
+      } else if (data && data.errors) {
         Object.keys(data.errors).forEach(function (f) { setError(f, data.errors[f]); });
         showBanner("Please fix the errors above and try again.", "error");
-      } else if (data.code === "auth") {
+      } else if (data && data.code === "auth") {
         showSignedOut("Please sign in again: " + (data.error || "authentication failed."));
       } else {
-        showBanner("✅" + data.message, "success"); // need to comeback
+        showBanner("❌ " + ((data && data.error) || "Submission failed. Please try again."), "error");
       }
     })
     .catch(function (err) {
-      console.error("Browser Fetch Error:", err); 
+      console.error("Announcement submit failed:", err); 
       setLoading(false);
-      showBanner("✅" + data.message, "success"); // need to comeback
+      showBanner("❌ We couldn't confirm that your request was received. Please check your connection and try again. If this keeps happening, contact the RAMSC IT team before resubmitting so the request isn't sent twice.", "error");
     });
 });
