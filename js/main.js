@@ -12,38 +12,13 @@
   const on = (el, evt, fn, opts) => el && el.addEventListener(evt, fn, opts);
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // Sticky header and scroll-driven video
+    // Sticky header: solid background once the page scrolls
     const header = $('[data-header]');
     const headerHeight = () => header ? header.getBoundingClientRect().height : 0;
     const applyHeaderShadow = () => { if (header) header.classList.toggle('scrolled', window.scrollY > 4); };
 
-    let video, vSection, vDuration = 0;
-    function initVideo() {
-      video = document.getElementById('introVideo');
-      if (!video) return;
-      vSection = video.closest('[data-video-scrub]');
-      const onMeta = () => { vDuration = video.duration || 0; };
-      video.addEventListener('loadedmetadata', onMeta, { once: true });
-      const vio = new IntersectionObserver((entries) => {
-        entries.forEach(e => { e.isIntersecting ? video.play().catch(() => {}) : video.pause(); });
-      }, { threshold: 0.2 });
-      vio.observe(video);
-    }
-    function syncVideoWithScroll() {
-      if (!video || !vSection || !vDuration) return;
-      const rect = vSection.getBoundingClientRect();
-      const vh = window.innerHeight || 1;
-      const prog = Math.min(1, Math.max(0, 1 - (rect.top / (rect.height - vh/2 || 1))));
-      video.currentTime = prog * vDuration;
-    }
-
-    const onScroll = () => {
-      applyHeaderShadow();
-      syncVideoWithScroll();
-    };
-    on(window, 'scroll', onScroll, { passive: true });
-    onScroll();
-    document.addEventListener('DOMContentLoaded', initVideo);
+    on(window, 'scroll', applyHeaderShadow, { passive: true });
+    applyHeaderShadow();
 
   // Year
   const yearEl = $('[data-year]');
@@ -665,3 +640,61 @@ if (document.getElementById('calendar-grid') || document.getElementById('upcomin
         })
         .catch(error => console.error('Error loading events:', error));
 }
+
+// ==========================================
+// HOME HERO: rotating headlines over the background video
+// ==========================================
+(function initHeroBanner() {
+    const hero = document.querySelector('[data-hero]');
+    if (!hero) return;
+    const slides = Array.from(hero.querySelectorAll('[data-slide]'));
+    const dots = Array.from(hero.querySelectorAll('.hero-dot'));
+    const pauseBtn = hero.querySelector('[data-hero-pause]');
+    const video = hero.querySelector('video');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const INTERVAL = 7000;
+    let index = 0;
+    let timer = null;
+    let paused = reduced;
+
+    function show(i) {
+        index = (i + slides.length) % slides.length;
+        slides.forEach((s, n) => {
+            const active = n === index;
+            s.classList.toggle('is-active', active);
+            s.setAttribute('aria-hidden', active ? 'false' : 'true');
+            s.querySelectorAll('a').forEach(a => { a.tabIndex = active ? 0 : -1; });
+        });
+        dots.forEach((d, n) => {
+            d.classList.toggle('is-active', n === index);
+            if (n === index) d.setAttribute('aria-current', 'true');
+            else d.removeAttribute('aria-current');
+        });
+    }
+    function start() {
+        clearInterval(timer);
+        if (!paused) timer = setInterval(() => show(index + 1), INTERVAL);
+    }
+    function setPaused(value) {
+        paused = value;
+        hero.classList.toggle('is-paused', paused);
+        if (pauseBtn) pauseBtn.setAttribute('aria-label', paused ? 'Play' : 'Pause');
+        if (video) { paused ? video.pause() : video.play().catch(() => {}); }
+        start();
+    }
+
+    dots.forEach((d, n) => d.addEventListener('click', () => { show(n); start(); }));
+    if (pauseBtn) pauseBtn.addEventListener('click', () => setPaused(!paused));
+
+    // Save battery: stop the video and the rotation while the hero is off screen
+    if ('IntersectionObserver' in window && video) {
+        new IntersectionObserver(([entry]) => {
+            if (paused) return;
+            if (entry.isIntersecting) { video.play().catch(() => {}); start(); }
+            else { video.pause(); clearInterval(timer); }
+        }, { threshold: 0.1 }).observe(hero);
+    }
+
+    show(0);
+    setPaused(paused);
+})();
