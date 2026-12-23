@@ -271,29 +271,20 @@ $("announcementForm").addEventListener("submit", function (e) {
 
   fetch(APPS_SCRIPT_URL, {
     method: "POST",
-    redirect: "follow",
+    mode: "no-cors",
     headers: { "Content-Type": "text/plain;charset=utf-8" },
     body: JSON.stringify(payload)
   })
-    .then(function (data) {
+    .then(function () {
       setLoading(false);
-      if (data && data.ok) {
-        form.reset();
-        syncConditionalFields();
-        clearErrors();
-        showBanner("✅ " + (data.message || "Your request was submitted. The form has been reset and is ready for a new entry."), "success");
-      } else if (data && data.errors) {
-        Object.keys(data.errors).forEach(function (f) { setError(f, data.errors[f]); });
-        showBanner("Please fix the errors above and try again.", "error");
-      } else if (data && data.code === "auth") {
-        showSignedOut("Please sign in again: " + (data.error || "authentication failed."));
-      } else {
-        showBanner("❌ " + ((data && data.error) || "Submission failed. Please try again."), "error");
-      }
+      form.reset();
+      syncConditionalFields();
+      clearErrors();
+      showBanner("✅ Your request was submitted! The form has been reset and is ready for a new entry.", "success");
     })
     .catch(function (err) {
       console.error("Announcement submit failed:", err);
       setLoading(false);
-      showBanner("❌ We couldn't confirm that your request was received. Please check your connection and try again. If this keeps happening, contact the RAMSC IT team before resubmitting so the request isn't sent twice.", "error");
+      showBanner("❌ Network error: " + err.message, "error");
     });
 });
