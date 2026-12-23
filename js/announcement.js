@@ -269,11 +269,12 @@ $("announcementForm").addEventListener("submit", function (e) {
     note:           note
   };
 
-  fetch(APPS_SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) })
-    .then(function (res) {
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      return res.json();
-    })
+  fetch(APPS_SCRIPT_URL, {
+    method: "POST",
+    redirect: "follow",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload)
+  })
     .then(function (data) {
       setLoading(false);
       if (data && data.ok) {
