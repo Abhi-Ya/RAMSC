@@ -60,6 +60,41 @@ function handleCredential(response) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+// ── Conditional IG fields ─────────────────────────────────────────────────
+function syncConditionalFields() {
+  const collabChk  = $("chk_ig_collab");
+  const shareChk   = $("chk_share_story");
+  const collabWrap = $("igCollabWrap");
+  const shareWrap  = $("shareStoryWrap");
+
+  if (collabChk && collabWrap) {
+    collabWrap.classList.toggle("hidden", !collabChk.checked);
+    collabWrap.style.display = collabChk.checked ? "block" : "none";
+    if (!collabChk.checked) {
+      $("ig_collab").value = "";
+      setError("ig_collab", "");
+    }
+  }
+
+  if (shareChk && shareWrap) {
+    shareWrap.classList.toggle("hidden", !shareChk.checked);
+    shareWrap.style.display = shareChk.checked ? "block" : "none";
+    if (!shareChk.checked) {
+      $("organizer_ig").value = "";
+      setError("organizer_ig", "");
+    }
+  }
+}
+
+document.addEventListener("change", function (e) {
+  if (e.target && (e.target.id === "chk_ig_collab" || e.target.id === "chk_share_story")) {
+    syncConditionalFields();
+  }
+});
+
+// Run once on load to match current checkbox states
+syncConditionalFields();
+
 function initGoogle() {
   if (!window.google || !google.accounts || !google.accounts.id) {
     setTimeout(initGoogle, 150);   // the GSI script loads async
@@ -85,24 +120,28 @@ $("signOutBtn").addEventListener("click", function () {
 });
 
 // ── CSV / Formula injection guard (mirrors server-side) ───────────────────
-const FORMULA_CHARS = new Set(["=", "+", "-", "@"]);
+const FORMULA_CHARS       = new Set(["=", "+", "-", "@"]);
+const FORMULA_CHARS_NO_AT = new Set(["=", "+", "-"]);
 
-function sanitisePreview(value) {
+function sanitisePreview(value, allowAt) {
   let v = value.trim();
-  while (v.length > 0 && FORMULA_CHARS.has(v[0])) { v = v.slice(1).trim(); }
+  const blocked = allowAt ? FORMULA_CHARS_NO_AT : FORMULA_CHARS;
+  while (v.length > 0 && blocked.has(v[0])) { v = v.slice(1).trim(); }
   return v;
 }
 
-function stripLeadingFormulaChars(value) {
+function stripLeadingFormulaChars(value, allowAt) {
+  const blocked = allowAt ? FORMULA_CHARS_NO_AT : FORMULA_CHARS;
   let i = 0;
-  while (i < value.length && FORMULA_CHARS.has(value[i])) i++;
+  while (i < value.length && blocked.has(value[i])) i++;
   return value.slice(i);
 }
 
 document.querySelectorAll("input[type=text], input[type=url], textarea")
   .forEach(function (el) {
     el.addEventListener("input", function () {
-      const clean = stripLeadingFormulaChars(el.value);
+      const allowAt = el.dataset.allowAt === "true";
+      const clean = stripLeadingFormulaChars(el.value, allowAt);
       if (clean !== el.value) el.value = clean;
     });
   });
@@ -130,12 +169,14 @@ function showBanner(msg, type) {
   const b = $("statusBanner");
   b.textContent = msg;
   b.className = "ann-banner is-" + type;
+  b.style.display = "block";
   b.scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
 function hideBanner() {
   const b = $("statusBanner");
   b.className = "ann-banner hidden";
+  b.style.display = "none";
   b.textContent = "";
 }
 
@@ -165,14 +206,17 @@ $("announcementForm").addEventListener("submit", function (e) {
   }
 
   const form          = e.target;
-  const title         = sanitisePreview($("title").value);
+  const title         = sanitisePreview($("title").value, false);
   const eventDate     = $("event_date").value.trim();
-  const timePeriod    = sanitisePreview($("time_period").value);
-  const detail        = sanitisePreview($("detail").value);
+  const timePeriod    = sanitisePreview($("time_period").value, false);
+  const detail        = sanitisePreview($("detail").value, false);
   const imagesUrl     = $("images").value.trim();
   const broadcastDate = $("broadcast_date").value.trim();
-  const lineId        = sanitisePreview($("line_id").value);
-  
+  const igCollab      = sanitisePreview($("ig_collab").value, true);
+  const organizerIg   = sanitisePreview($("organizer_ig").value, true);
+  const lineId        = sanitisePreview($("line_id").value, false);
+  const note          = sanitisePreview($("note").value, false);
+
   const platforms  = Array.from(form.querySelectorAll("input[name=platforms]:checked"))
                           .map(function (cb) { return cb.value; });
   const categories = Array.from(form.querySelectorAll("input[name=categories]:checked"))
@@ -180,18 +224,17 @@ $("announcementForm").addEventListener("submit", function (e) {
 
   let hasError = false;
   if (!title)         { setError("title", "Title is required."); hasError = true; }
-  if (!eventDate)     { setError("event_date", "Date is required.");   hasError = true; }
-  
+  if (!eventDate)     { setError("event_date", "Date is required."); hasError = true; }
+
   if (!timePeriod) {
     setError("time_period", "Time is required."); hasError = true;
   } else if (!TIME_PERIOD_RE.test(timePeriod)) {
     setError("time_period", 'Use 24-hour format, e.g. "09:00 - 12:00".'); hasError = true;
   }
-  
-  if (!imagesUrl) {
-    setError("images", "Image link is required."); hasError = true;
-  } else {
-    const firstLink = imagesUrl.split(',')[0].trim();
+
+  // Image link is OPTIONAL — only validate if non-empty
+  if (imagesUrl) {
+    const firstLink = imagesUrl.split(",")[0].trim();
     if (!isValidUrl(firstLink)) {
       setError("images", "Please enter a valid URL for the first image."); hasError = true;
     }
@@ -199,11 +242,14 @@ $("announcementForm").addEventListener("submit", function (e) {
 
   if (!broadcastDate) { setError("broadcast_date", "Broadcast date is required."); hasError = true; }
   if (!lineId)        { setError("line_id", "Contact Line ID is required."); hasError = true; }
-  
+
   if (platforms.length === 0)  { setError("platforms", "Select at least one platform."); hasError = true; }
   if (categories.length === 0) { setError("categories", "Select at least one tag."); hasError = true; }
-  
-  if (hasError) return;
+
+  if (hasError) {
+    showBanner("Please fix the errors highlighted above and try again.", "error");
+    return;
+  }
 
   setLoading(true);
 
@@ -216,8 +262,11 @@ $("announcementForm").addEventListener("submit", function (e) {
     images:         imagesUrl,
     broadcast_date: broadcastDate,
     platforms:      platforms,
+    ig_collab:      igCollab,
+    organizer_ig:   organizerIg,
     categories:     categories,
-    line_id:        lineId
+    line_id:        lineId,
+    note:           note
   };
 
   fetch(APPS_SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) })
@@ -228,9 +277,10 @@ $("announcementForm").addEventListener("submit", function (e) {
     .then(function (data) {
       setLoading(false);
       if (data && data.ok) {
-        showBanner("✅ " + (data.message || "Your request was submitted."), "success");
         form.reset();
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        syncConditionalFields();
+        clearErrors();
+        showBanner("✅ " + (data.message || "Your request was submitted. The form has been reset and is ready for a new entry."), "success");
       } else if (data && data.errors) {
         Object.keys(data.errors).forEach(function (f) { setError(f, data.errors[f]); });
         showBanner("Please fix the errors above and try again.", "error");
@@ -241,7 +291,7 @@ $("announcementForm").addEventListener("submit", function (e) {
       }
     })
     .catch(function (err) {
-      console.error("Announcement submit failed:", err); 
+      console.error("Announcement submit failed:", err);
       setLoading(false);
       showBanner("❌ We couldn't confirm that your request was received. Please check your connection and try again. If this keeps happening, contact the RAMSC IT team before resubmitting so the request isn't sent twice.", "error");
     });

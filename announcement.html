@@ -122,10 +122,10 @@
         <section class="ann-card" aria-labelledby="ann-s2">
           <h2 class="ann-title" id="ann-s2"><span class="ann-num">02</span> Images</h2>
           <div class="ann-field">
-            <label for="images" class="ann-label">Image Links <span class="ann-req">*</span></label>
+            <label for="images" class="ann-label">Image Links</label>
             <input class="ann-input" type="text" id="images" name="images" placeholder="https://drive.google.com/…" />
             <p class="ann-hint">
-              Required: Link to a cover image (Google Drive, Imgur, etc.). Aspect ratio: 1:1.5 (long horizontal). Multiple links may be submitted; the first link will be used as the cover for the website article.
+              Optional: Paste a <strong>public Google Drive link</strong> (single image or a folder with multiple images). If sharing a folder, name the cover image starting with <strong><code>MAIN_</code></strong> (e.g. <code>MAIN_cover.jpg</code>); otherwise, one will be chosen at random.
             </p>
             <p class="ann-error" id="err-images"></p>
           </div>
@@ -134,7 +134,7 @@
         <!-- Section 3: Broadcast & Tags -->
         <section class="ann-card" aria-labelledby="ann-s3">
           <h2 class="ann-title" id="ann-s3"><span class="ann-num">03</span> Social Media Broadcast</h2>
-          
+
           <div class="ann-field" style="margin-top: 1rem;">
             <label for="broadcast_date" class="ann-label">Broadcast Date <span class="ann-req">*</span></label>
             <input class="ann-input" type="date" id="broadcast_date" name="broadcast_date" />
@@ -142,16 +142,45 @@
           </div>
 
           <p class="ann-desc" style="margin-top: 1rem;">Posting Platforms <span class="ann-req">*</span></p>
-          <div class="ann-checks" style="margin-bottom: 1.5rem;">
-            <label class="ann-check"><input type="checkbox" name="platforms" value="Instagram post" /><span class="ann-box" aria-hidden="true"></span>Instagram post</label>
-            <label class="ann-check"><input type="checkbox" name="platforms" value="Instagram story" /><span class="ann-box" aria-hidden="true"></span>Instagram story</label>
-            <label class="ann-check"><input type="checkbox" name="platforms" value="Instagram reel" /><span class="ann-box" aria-hidden="true"></span>Instagram reel</label>
-            <label class="ann-check"><input type="checkbox" name="platforms" value="Line RAMSC Openchat" /><span class="ann-box" aria-hidden="true"></span>Line RAMSC Openchat</label>
-            <label class="ann-check"><input type="checkbox" name="platforms" value="Line Batch year 1-6" /><span class="ann-box" aria-hidden="true"></span>Line Batch year 1-6</label>
+          <div class="ann-row" style="margin-bottom: 0.75rem; align-items: start;">
+            <!-- Column 1: Instagram -->
+            <div class="ann-checks" style="display: flex; flex-direction: column; gap: 0.65rem;">
+              <p class="ann-label" style="margin-bottom: 0.15rem; font-size: 0.9rem;">Instagram</p>
+              <label class="ann-check"><input type="checkbox" name="platforms" value="Instagram post" /><span class="ann-box" aria-hidden="true"></span>Instagram post</label>
+              <label class="ann-check"><input type="checkbox" name="platforms" value="Instagram post collaborate" id="chk_ig_collab" /><span class="ann-box" aria-hidden="true"></span>Instagram post collaborate</label>
+              <label class="ann-check"><input type="checkbox" name="platforms" value="Instagram story" /><span class="ann-box" aria-hidden="true"></span>Instagram story</label>
+              <label class="ann-check"><input type="checkbox" name="platforms" value="Instagram reel" /><span class="ann-box" aria-hidden="true"></span>Instagram reel</label>
+              <label class="ann-check"><input type="checkbox" name="platforms" value="Share IG post to story" id="chk_share_story" /><span class="ann-box" aria-hidden="true"></span>Share IG post to story</label>
+            </div>
+
+            <!-- Column 2: LINE -->
+            <div class="ann-checks" style="display: flex; flex-direction: column; gap: 0.65rem;">
+              <p class="ann-label" style="margin-bottom: 0.15rem; font-size: 0.9rem;">LINE</p>
+              <label class="ann-check"><input type="checkbox" name="platforms" value="Line RAMSC Openchat" /><span class="ann-box" aria-hidden="true"></span>Line RAMSC Openchat</label>
+              <label class="ann-check"><input type="checkbox" name="platforms" value="Line Batch year 1-6" /><span class="ann-box" aria-hidden="true"></span>Line Batch year 1-6</label>
+            </div>
           </div>
           <p class="ann-error" id="err-platforms"></p>
 
-          <p class="ann-desc">Tags (Select all that apply) <span class="ann-req">*</span></p>
+          <!-- Conditional: IG Collab -->
+          <div class="ann-field hidden" id="igCollabWrap" style="margin-top: 1rem; display: none;">
+            <label for="ig_collab" class="ann-label">IG Collab Username(s)</label>
+            <input class="ann-input" type="text" id="ig_collab" name="ig_collab" data-allow-at="true"
+              maxlength="200" placeholder="e.g. @partner_account" />
+            <p class="ann-hint">Enter the Instagram username(s) to invite as collaborator on the post.</p>
+            <p class="ann-error" id="err-ig_collab"></p>
+          </div>
+
+          <!-- Conditional: Share IG post to story -->
+          <div class="ann-field hidden" id="shareStoryWrap" style="margin-top: 1rem; display: none;">
+            <label for="organizer_ig" class="ann-label">Organizer's Instagram / Post to Reshare</label>
+            <input class="ann-input" type="text" id="organizer_ig" name="organizer_ig" data-allow-at="true"
+              maxlength="200" placeholder="e.g. @clubname.rama or link to the post" />
+            <p class="ann-hint">Enter the organizer's IG handle or the link to the post you want RAMSC to share to our story.</p>
+            <p class="ann-error" id="err-organizer_ig"></p>
+          </div>
+
+          <p class="ann-desc" style="margin-top: 1.25rem;">Tags (Select all that apply) <span class="ann-req">*</span></p>
           <div class="ann-checks">
             <label class="ann-check"><input type="checkbox" name="categories" value="Academic" /><span class="ann-box" aria-hidden="true"></span>Academic</label>
             <label class="ann-check"><input type="checkbox" name="categories" value="Activity" /><span class="ann-box" aria-hidden="true"></span>Activity</label>
@@ -161,14 +190,21 @@
           <p class="ann-error" id="err-categories"></p>
         </section>
 
-        <!-- Section 4: Contact -->
+        <!-- Section 4: Contact & Additional Note -->
         <section class="ann-card" aria-labelledby="ann-s4">
-          <h2 class="ann-title" id="ann-s4"><span class="ann-num">04</span> Contact</h2>
+          <h2 class="ann-title" id="ann-s4"><span class="ann-num">04</span> Contact &amp; Notes</h2>
           <div class="ann-field">
             <label for="line_id" class="ann-label">Contact Line ID <span class="ann-req">*</span></label>
             <input class="ann-input" type="text" id="line_id" name="line_id" placeholder="Your Line ID" />
             <p class="ann-hint">We will contact you if there are any edit requests or questions.</p>
             <p class="ann-error" id="err-line_id"></p>
+          </div>
+
+          <div class="ann-field">
+            <label for="note" class="ann-label">Additional Note</label>
+            <textarea class="ann-input" id="note" name="note" rows="3" maxlength="1000"
+              placeholder="Optional: Any special instructions, preferred posting time, or remarks for the RAMSC team…"></textarea>
+            <p class="ann-error" id="err-note"></p>
           </div>
         </section>
 
@@ -185,6 +221,7 @@
 
         <div id="statusBanner" class="ann-banner hidden" role="status" aria-live="polite"></div>
       </form>
+
     </div>
   </main>
 
