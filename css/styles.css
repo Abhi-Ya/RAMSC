@@ -3413,3 +3413,15 @@ body.home .site-header:has(.site-nav.open) {
   font-size: 0.95rem;
   color: #666;
 }
+
+/* Highlighted service card */
+.faq-list details.faq-highlight {
+  border: 2px solid #facc15;
+  border-radius: 10px;
+}
+
+.faq-list details.faq-highlight a.faq-link-blue {
+  color: #2563eb;
+  text-decoration: underline;
+  font-weight: 600;
+}
